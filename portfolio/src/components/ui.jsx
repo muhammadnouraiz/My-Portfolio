@@ -137,8 +137,8 @@ export function TypeText({ text, delay: d = 0, className = "", cursor = true, as
             <span key={i} data-tok="">
               {tok.slice(0, visible)}
               {caretHere && (
-                <span className="relative inline-block w-0">
-                  <span className="type-caret absolute left-0 top-[0.15em]" />
+                <span className="relative inline-block w-0 h-[1em] align-[-0.15em]">
+                  <span className="type-caret absolute left-0 top-0 !h-full" />
                 </span>
               )}
               {visible < tok.length && <span className="opacity-0">{tok.slice(visible)}</span>}
