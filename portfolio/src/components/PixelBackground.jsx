@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react";
 const PX = 4; // size of one "pixel" in sprites/blocks
 
 // Original 2-frame sprites (1 = body, 2 = eye/detail). 10 wide.
+// A sprite with a `palette` maps each letter to its own colour instead.
 const SPRITES = [
   {
     name: "blob",
@@ -114,6 +115,79 @@ const SPRITES = [
       ],
     ],
   },
+  {
+    name: "me",
+    fps: 1.5, // slower wave than the other critters
+    scale: 0.5,
+    palette: { c: "#2a3040", f: "#4a5366", k: "#e0a77a", j: "#b97d55", a: "#0a0d12", h: "#a8604a",
+               m: "#f1f5f9", i: "#b8c2cf", b: "#1a1d24", e: "#2c3a55", d: "#1f2a40", l: "#e5e7eb", g: "#9ca3af" },
+    frames: [
+      [
+        "....ccccccc.........",
+        "..cccccccccc........",
+        ".cccccccfcccc.......",
+        ".ccccccccccccc......",
+        ".ccckkkkkkkkcc......",
+        ".ckcckkkkkcckc......",
+        ".ckkkkkkkkkkkc......",
+        ".jkkaakkkaakkj......",
+        "..kkkkkjkkkkk.....kk",
+        "..kkkkkkkkkkk.....kk",
+        "...kkkhhhkkk.....mm.",
+        "....kkkkkkk....mmm..",
+        ".....kkkkk.....mmm..",
+        "..mmmmbbbbmmmmmmm...",
+        ".mmmmmbbbbmmmmmm....",
+        "mmimmmbbbbmmm.......",
+        "mmimmmbbbbmmm.......",
+        "mmimmmbbbbmmm.......",
+        "mmimmmbbbbmmm.......",
+        "mmimmmbbbbmmm.......",
+        "kk.mmmbbbbmmm.......",
+        "kk.mmmbbbbmmm.......",
+        "...eeeeeeeeee.......",
+        "...eeeedeeeee.......",
+        "...eeee..eeee.......",
+        "...eeee..eeee.......",
+        "...eeee..eeee.......",
+        "...eeee..eeee.......",
+        "..lllll..lllll......",
+        "..ggggg..ggggg......",
+      ],
+      [
+        "....ccccccc.........",
+        "..cccccccccc........",
+        ".cccccccfcccc.......",
+        ".ccccccccccccc......",
+        ".ccckkkkkkkkcc......",
+        ".ckcckkkkkcckc......",
+        ".ckkkkkkkkkkkc......",
+        ".jkkaakkkaakkj......",
+        "..kkkkkjkkkkk.......",
+        "..kkkkkkkkkkk.......",
+        "...kkkhhhkkk........",
+        "....kkkkkkk.........",
+        ".....kkkkk..........",
+        "..mmmmbbbbmmmm......",
+        ".mmmmmbbbbmmmmm.....",
+        "mmimmmbbbbmmmimm....",
+        "mmimmmbbbbmmmimm....",
+        "mmimmmbbbbmmmimm....",
+        "mmimmmbbbbmmmimm....",
+        "mmimmmbbbbmmmimm....",
+        "kk.mmmbbbbmmm.kk....",
+        "kk.mmmbbbbmmm.kk....",
+        "...eeeeeeeeee.......",
+        "...eeeedeeeee.......",
+        "..eeee....eeee......",
+        "..eeee....eeee......",
+        ".eeee......eeee.....",
+        ".eeee......eeee.....",
+        "lllll......lllll....",
+        "ggggg......ggggg....",
+      ],
+    ],
+  },
 ];
 
 // Classic 4-cell block pieces (generic shapes)
@@ -131,14 +205,14 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[(Math.random() * arr.length) | 0];
 const snap = (v) => Math.round(v / PX) * PX; // keep everything on the pixel grid
 
-function drawSprite(ctx, sprite, frame, x, y, flip, scale = 1) {
+function drawSprite(ctx, sprite, frame, x, y, flip, scale = sprite.scale || 1) {
   const rows = sprite.frames[frame];
   const s = PX * scale;
   rows.forEach((row, r) => {
     [...row].forEach((c, col) => {
       if (c === ".") return;
       const cx = flip ? row.length - 1 - col : col;
-      ctx.fillStyle = c === "2" ? "#0a0d12" : sprite.color;
+      ctx.fillStyle = sprite.palette ? sprite.palette[c] : c === "2" ? "#0a0d12" : sprite.color;
       ctx.fillRect(snap(x) + cx * s, snap(y) + r * s, s, s);
     });
   });
@@ -216,13 +290,19 @@ export default function PixelBackground() {
     // critters
     const critters = [];
     let nextCritter = 1.5;
+    // Enter from a random point on any of the four edges and walk toward
+    // a random point on the screen, so paths cross the whole page.
     const spawnCritter = () => {
-      const dir = Math.random() < 0.5 ? 1 : -1;
+      const edge = (Math.random() * 4) | 0;
+      const x = edge === 0 ? -60 : edge === 1 ? W + 20 : rand(0, W);
+      const y = edge === 2 ? -70 : edge === 3 ? H + 10 : rand(0, H);
+      const tx = rand(W * 0.1, W * 0.9), ty = rand(H * 0.1, H * 0.9);
+      const d = Math.hypot(tx - x, ty - y) || 1, speed = rand(40, 80);
       critters.push({
         sprite: pick(SPRITES),
-        x: dir === 1 ? -60 : W + 20,
-        y: rand(80, H - 80),
-        vx: dir * rand(40, 80),
+        x, y,
+        vx: ((tx - x) / d) * speed,
+        vy: ((ty - y) / d) * speed,
         bob: rand(0, Math.PI * 2),
         t: 0,
       });
@@ -265,10 +345,11 @@ export default function PixelBackground() {
         const c = critters[i];
         c.t += dt;
         c.x += c.vx * dt;
+        c.y += c.vy * dt;
         const y = c.y + Math.sin(c.t * 3 + c.bob) * 6;
-        const frame = Math.floor(c.t * 4) % 2;
-        drawSprite(ctx, c.sprite, frame, c.x, y, c.vx < 0);
-        if (c.x < -80 || c.x > W + 80) critters.splice(i, 1);
+        const frame = Math.floor(c.t * (c.sprite.fps || 4)) % 2;
+        drawSprite(ctx, c.sprite, frame, c.x, c.sprite.palette ? c.y : y, c.vx < 0);
+        if (c.t > 1 && (c.x < -80 || c.x > W + 80 || c.y < -90 || c.y > H + 30)) critters.splice(i, 1);
       }
       ctx.globalAlpha = 1;
 

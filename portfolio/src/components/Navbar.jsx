@@ -32,11 +32,14 @@ export default function Navbar() {
   return (
     <header className="fixed top-0 inset-x-0 z-50 bg-bg/85 backdrop-blur border-b border-line">
       <nav className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between text-[13px]">
-        <a href="#home" className="text-white">
+        <a href="#home" className="text-white flex items-center gap-2">
+          <img src="/logo-n.svg" alt="" aria-hidden="true" className="w-9 h-[27px] shrink-0" style={{ imageRendering: "pixelated" }} />
+          <span>
           <span className="text-term-green">{OWNER.handle}</span>
           <span className="text-muted">@portfolio</span>
           <span className="text-term-cyan">:~</span>
           <span className="cursor" />
+          </span>
         </a>
 
         <ul className="hidden md:flex items-center gap-1">
