@@ -1,135 +1,107 @@
-// components/Navbar.jsx
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Menu, X, Download } from "lucide-react";
 import { NAV_LINKS, OWNER } from "../constants";
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [active,   setActive]   = useState("#home");
-  const [open,     setOpen]     = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
 
+  // Active section = the last one whose top has passed the navbar line.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
+    const ids = NAV_LINKS.map((l) => l.href.slice(1));
+    const onScroll = () => {
+      const line = 120;
+      let current = "";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      // at the very bottom, the last section wins even if it's short
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) current = ids[ids.length - 1];
+      setActive(current);
+    };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  const handleNav = (href) => {
-    setActive(href);
-    setOpen(false);
-    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
-    <>
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0,   opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "glass border-b border-white/5 shadow-2xl shadow-black/40"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          {/* Logo */}
-          <motion.span
-            whileHover={{ scale: 1.04 }}
-            onClick={() => handleNav("#home")}
-            className="font-display font-bold text-xl cursor-pointer gradient-text select-none"
-          >
-            {OWNER.name}<span className="text-purple-400">.</span>dev
-          </motion.span>
+    <header className="fixed top-0 inset-x-0 z-50 bg-bg/85 backdrop-blur border-b border-line">
+      <nav className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between text-[13px]">
+        <a href="#home" className="text-white">
+          <span className="text-term-green">{OWNER.handle}</span>
+          <span className="text-muted">@portfolio</span>
+          <span className="text-term-cyan">:~</span>
+          <span className="cursor" />
+        </a>
 
-          {/* Desktop links */}
-          <ul className="hidden md:flex items-center gap-1">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <button
-                  onClick={() => handleNav(link.href)}
-                  className={`relative px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                    active === link.href
-                      ? "text-white"
-                      : "text-[#888] hover:text-white"
+        <ul className="hidden md:flex items-center gap-1">
+          {NAV_LINKS.map((l) => {
+            const isActive = active === l.href.slice(1);
+            return (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  onClick={() => setActive(l.href.slice(1))}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`group relative block px-3 py-1.5 rounded transition-colors duration-200 ${
+                    isActive
+                      ? "!bg-[#4ade80] !text-black font-bold shadow-[0_0_16px_rgba(74,222,128,0.5)]"
+                      : "text-muted hover:text-white hover:bg-white/5"
                   }`}
                 >
-                  {active === link.href && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 bg-white/8 rounded-lg"
-                      transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
-                    />
-                  )}
-                  <span className="relative z-10">{link.label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          {/* CTA */}
-          <motion.a
-            href="#contact"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={(e) => { e.preventDefault(); handleNav("#contact"); }}
-            className="hidden md:inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold rounded-xl
-                       bg-gradient-to-r from-violet-600 to-purple-500 text-white
-                       shadow-lg shadow-purple-900/40 hover:shadow-purple-700/60 transition-shadow duration-300"
-          >
-            Hire Me
-          </motion.a>
-
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setOpen(!open)}
-            className="md:hidden p-2 text-[#888] hover:text-white transition-colors"
-            aria-label="Toggle menu"
-          >
-            {open ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </nav>
-      </motion.header>
-
-      {/* Mobile drawer */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.25 }}
-            className="fixed top-16 left-0 right-0 z-40 glass border-b border-white/5 px-6 py-4 md:hidden"
-          >
-            <ul className="flex flex-col gap-1">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <button
-                    onClick={() => handleNav(link.href)}
-                    className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
-                      active === link.href
-                        ? "bg-white/8 text-white"
-                        : "text-[#888] hover:text-white hover:bg-white/5"
+                  <span className="relative">
+                    <span className={`transition-colors ${isActive ? "text-black" : "text-term-green/0 group-hover:text-term-green"}`}>./</span>
+                    {l.label}
+                  </span>
+                  <span
+                    className={`absolute left-3 right-3 -bottom-[11px] h-[2px] bg-term-green origin-left transition-transform duration-300 ${
+                      isActive ? "scale-x-0" : "scale-x-0 group-hover:scale-x-50"
                     }`}
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
-              <li className="pt-2">
-                <button
-                  onClick={() => handleNav("#contact")}
-                  className="w-full px-4 py-3 text-sm font-semibold rounded-xl
-                             bg-gradient-to-r from-violet-600 to-purple-500 text-white"
-                >
-                  Hire Me
-                </button>
+                  />
+                </a>
               </li>
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            );
+          })}
+        </ul>
+
+        <a
+          href={OWNER.resume}
+          download
+          className="nav-resume !hidden md:!inline-flex"
+        >
+          <Download size={14} /> resume
+        </a>
+
+        <button
+          className="md:hidden text-muted hover:text-white"
+          onClick={() => setOpen(!open)}
+          aria-label="Toggle menu"
+        >
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </nav>
+
+      {open && (
+        <ul className="md:hidden border-t border-line px-5 py-3 space-y-1 bg-bg">
+          {NAV_LINKS.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} onClick={() => { setOpen(false); setActive(l.href.slice(1)); }} className={`block py-1.5 hover:text-term-green ${active === l.href.slice(1) ? "text-term-green" : "text-muted"}`}>
+                <span className="text-term-green">❯</span> cd {l.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href={OWNER.resume} download className="block py-1.5 text-term-green">
+              <span>❯</span> download resume.pdf
+            </a>
+          </li>
+        </ul>
+      )}
+    </header>
   );
 }
