@@ -1,5 +1,8 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
+import { typeTick, initSound } from "../lib/sound";
+
+initSound();
 
 const REDUCED =
   typeof window !== "undefined" &&
@@ -107,6 +110,7 @@ export function TypeText({ text, delay: d = 0, className = "", cursor = true, as
       setT(el);
       const lens = layout?.lens ?? [text.length];
       const end = Math.max(...lens.map((len, i) => delay + i * LINE_STAGGER * TYPE_SLOWDOWN + jitter(i) + len * charMs));
+      if (el >= delay && el < end) typeTick();
       if (el < end + 50) raf = requestAnimationFrame(loop);
       else setT(Infinity);
     };

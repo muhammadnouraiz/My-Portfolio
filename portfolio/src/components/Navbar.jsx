@@ -72,21 +72,23 @@ export default function Navbar() {
           })}
         </ul>
 
-        <a
-          href={OWNER.resume}
-          download
-          className="nav-resume !hidden md:!inline-flex"
-        >
-          <Download size={14} /> resume
-        </a>
+        <div className="flex items-center gap-2">
+          <a
+            href={OWNER.resume}
+            download
+            className="nav-resume !hidden md:!inline-flex"
+          >
+            <Download size={14} /> resume
+          </a>
 
-        <button
-          className="md:hidden text-muted hover:text-white"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle menu"
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
+          <button
+            className="md:hidden text-muted hover:text-white"
+            onClick={() => setOpen(!open)}
+            aria-label="Toggle menu"
+          >
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </nav>
 
       {open && (
