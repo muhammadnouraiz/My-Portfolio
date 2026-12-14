@@ -114,16 +114,16 @@ export default function Certifications() {
               <button
                 type="button"
                 onClick={() => setOpen(c)}
-                className="group term w-full text-left p-5 flex gap-4 items-start h-[112px] hover:border-term-green/50 transition-colors"
+                className="group relative term w-full text-left p-5 flex gap-4 items-start h-[120px] hover:border-term-green/50 transition-colors"
               >
                 <Award size={20} className="text-term-amber shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-white truncate" title={c.title}>{c.title}</p>
+                  <p className="text-white leading-snug">{c.title}</p>
                   <p className="text-muted text-[13px]">
                     {c.issuer}{c.year && ` · ${c.year}`}
                   </p>
                 </div>
-                <span className="shrink-0 self-center flex items-center gap-1.5 text-[12.5px] text-term-green opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 transition">
+                <span className="absolute right-4 bottom-3 flex items-center gap-1.5 text-[12.5px] text-term-green opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 transition">
                   <Eye size={14} /> click to preview
                 </span>
               </button>
