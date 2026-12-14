@@ -229,6 +229,7 @@ export const SKILL_GROUPS = [
   { key: "backend",   items: ["Node.js", "Express", "FastAPI", "REST APIs", "JWT", "RBAC", "Celery"] },
   { key: "databases", items: ["PostgreSQL", "MongoDB", "MySQL", "Redis", "Prisma ORM"] },
   { key: "tools",     items: ["Git", "GitHub", "Jest", "Vercel", "Expo EAS", "Stripe", "Zoom API", "Google Gemini", "Agile / Scrum"] },
+  { key: "ai_tools",  items: ["Claude Code", "Codex", "Gemini", "Antigravity", "Copilot"] },
 ];
 
 // ── Certifications — add new ones here ─────────────────────────
